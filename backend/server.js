@@ -44,85 +44,59 @@ const upload = multer({ dest: "uploads/" });
 /* =========================================================
    AI COPILOT API (FIXED + SAFE)
 ========================================================= */
-app.post("/api/ai/chat", (req, res) => {
-  const { message } = req.body;
+app.post("/api/ai/copilot", (req, res) => {
+  const { question } = req.body;
 
-  if (!message) {
-    return res.json({ reply: "Please enter a message." });
+  const data = getFromDB();
+
+  if (!data) {
+    return res.json({
+      reply: "No dataset found. Please upload CSV first."
+    });
   }
 
-  const data = getFromDB() || {};
-
-  const msg = message.toLowerCase();
-
-  const revenue = data.revenue || "N/A";
-  const profit = data.profit || "N/A";
-  const margin = data.margin || "N/A";
+  const revenue = parseFloat(data.revenue?.replace(/[^0-9]/g, "")) || 0;
+  const profit = parseFloat(data.profit?.replace(/[^0-9]/g, "")) || 0;
+  const margin = parseFloat(data.margin) || 0;
 
   let reply = "";
 
-  // =========================
-  // PROFIT / LOSS
-  // =========================
-  if (msg.includes("profit") || msg.includes("loss")) {
+  // SIMPLE INTELLIGENCE LAYER
+  if (question.toLowerCase().includes("profit")) {
     reply = `
-📊 BUSINESS ANALYSIS
-
-Revenue: ${revenue}
-Profit: ${profit}
-Margin: ${margin}
-
-💡 INSIGHTS:
-• Margin is ${margin}
-• Optimize ad spend
-• Focus on top-performing products
-• Remove low ROI items
-`;
-  }
-
-  // =========================
-  // GROWTH
-  // =========================
-  else if (msg.includes("increase") || msg.includes("growth")) {
-    reply = `
-🚀 GROWTH STRATEGY
-
-• Improve conversion rate
-• Bundle products
-• Increase high demand pricing
-• Reduce discounts
-• Focus on top stores
-`;
-  }
-
-  // =========================
-  // REVENUE
-  // =========================
-  else if (msg.includes("revenue")) {
-    reply = `
-💰 REVENUE INSIGHT
-
-Current Revenue: ${revenue}
+Profit analysis:
+- Current profit: ${data.profit}
+- Margin: ${data.margin}
 
 Suggestions:
-• Expand top categories
-• Improve retention
-• Reduce cart drop-offs
+• Reduce ad spend by 10–15%
+• Focus top 20% stores generating 80% revenue
+• Remove low-margin stores/products
 `;
   }
 
-  // =========================
-  // DEFAULT
-  // =========================
+  else if (question.toLowerCase().includes("improve") || question.toLowerCase().includes("increase")) {
+    reply = `
+Growth suggestions:
+• Optimize pricing using AI price engine
+• Reduce shipping + ad cost leakage
+• Push high-performing stores only
+• Bundle low-performing products
+`;
+  }
+
   else {
     reply = `
-🤖 AI COPILOT READY
+I analyzed your business:
+
+Revenue: ${data.revenue}
+Profit: ${data.profit}
+Margin: ${data.margin}
 
 Ask me:
-• Profit analysis
-• Growth strategy
-• Revenue insights
-• Store performance
+- "How to increase profit?"
+- "Why margin is low?"
+- "Best performing store?"
 `;
   }
 
